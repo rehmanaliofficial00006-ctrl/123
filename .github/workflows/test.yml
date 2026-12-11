@@ -1,0 +1,33 @@
+name: ABDUL X TECH API CI Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci || npm install
+      - name: Syntax check core & tool files
+        run: |
+          node --check server.js
+          node --check lib/core.js
+          node --check lib/apikeys.js
+          node --check lib/alerts-webhook.js
+          node --check lib/ytcookies.js
+          node --check lib/extapis.js
+          node --check lib/meta.js
+          node --check tools/ai.js
+          node --check tools/downloaders.js
+      - name: Run API unit tests
+        run: |
+          node test/apikeys.test.js
+          node test/extapis.test.js
+          node test/ownerauth.test.js
+          node test/ytcookies.test.js
